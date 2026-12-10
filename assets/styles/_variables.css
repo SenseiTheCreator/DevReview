@@ -1,0 +1,11 @@
+:root {
+  --color-primary: #73e2bc;
+  --color-secondary: #1b2623;
+  --color-bg-accent: #101716;
+  --color-border: #34453f;
+
+  --text-primary: #edf5f1;
+  --text-secondary: #a7b9b1;
+
+  --font-body: "Segoe UI", Arial, sans-serif;
+}
