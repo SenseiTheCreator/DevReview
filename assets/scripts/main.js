@@ -61,6 +61,7 @@ function setupCreateTaskForm() {
 function createTaskCard(task) {
   const card = document.createElement("article");
   card.className = "task-card";
+  card.dataset.taskId = task.id;
 
   const id = document.createElement("span");
   id.className = "task-id";
@@ -86,14 +87,15 @@ function showSavedTasks() {
 
   if (!board) return;
 
-  const todoColumn = document.getElementById("todo");
   const totalTasks = document.getElementById("totalTasks");
 
   try {
     const tasks = getTasks();
 
     for (const task of tasks) {
-      todoColumn.append(createTaskCard(task));
+      const column = document.getElementById(task.status);
+      const card = board.querySelector(`[data-task-id="${task.id}"]`) || createTaskCard(task);
+      column.append(card);
     }
 
     totalTasks.textContent = board.querySelectorAll(".task-card").length;
@@ -149,15 +151,13 @@ function showTaskDetails() {
 
   const message = document.getElementById("taskMessage");
   const id = Number(new URLSearchParams(window.location.search).get("id"));
-  let task = demoTasks.find(item => item.id === id);
-  if (!task) {
-    try {
-      task = getTasks().find(item => item.id === id);
-    } catch (error) {
-      console.error(error);
-      message.textContent = "Не вдалося прочитати збережені задачі.";
-      return;
-    }
+  let task;
+  try {
+    task = getTasks().find(item => item.id === id) || demoTasks.find(item => item.id === id);
+  } catch (error) {
+    console.error(error);
+    message.textContent = "Не вдалося прочитати збережені задачі.";
+    return;
   }
   if (!task) {
     message.textContent = "Задачу не знайдено. Обери її на дошці.";
@@ -174,9 +174,40 @@ function showTaskDetails() {
   document.getElementById("validationCriteria").hidden = task.id !== 103;
   content.querySelector(".mentor-feedback").hidden = task.id !== 103;
   document.getElementById("emptyFeedback").hidden = task.id === 103;
+  const startAction = document.getElementById("startTaskAction");
+  startAction.hidden = task.status !== "todo";
+  document.getElementById("startTask").onclick = () => {
+    try {
+      const tasks = getTasks();
+      const storedTask = tasks.find(item => item.id === id);
+      if (storedTask && storedTask.status !== "todo") {
+        window.location.reload();
+        return;
+      }
+
+      if (storedTask) {
+        storedTask.status = "in-progress";
+      } else {
+        tasks.push({ ...task, status: "in-progress" });
+      }
+      localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+    } catch (error) {
+      console.error(error);
+      message.textContent = "Не вдалося зберегти статус задачі. Спробуй ще раз.";
+      return;
+    }
+    window.location.href = "index.html#in-progress";
+  };
   content.hidden = false;
 }
 
 showTaskDetails();
 setupCreateTaskForm();
 showSavedTasks();
+
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) {
+    showSavedTasks();
+    showTaskDetails();
+  }
+});
