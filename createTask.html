@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Створення задачі — DevReview</title>
+    <link rel="stylesheet" href="assets/styles/_variables.css" />
+    <link rel="stylesheet" href="assets/styles/style.css" />
+</head>
+
+<body>
+    <header class="main-header">
+        <div class="container d-flex vertical-center">
+            <a class="logo" href="index.html">DevReview</a>
+            <a class="auth-link" href="index.html">До дошки</a>
+        </div>
+    </header>
+
+    <main class="container task-create-main">
+        <section class="task-create-card" aria-labelledby="create-task-title">
+            <h1 id="create-task-title">Створення задачі</h1>
+            <p class="task-create-description">
+                Опиши завдання для стажера та вкажи, як перевірити результат.
+            </p>
+
+            <form class="task-create-form" id="createTaskForm" method="post">
+                <div class="form-field">
+                    <label for="taskTitle">Назва задачі</label>
+                    <input type="text" id="taskTitle" name="title" maxlength="120"
+                        placeholder="Наприклад, додати пошук за назвою товару" required />
+                </div>
+
+                <div class="form-field">
+                    <label for="taskCategory">Напрям</label>
+                    <select id="taskCategory" name="category" required>
+                        <option value="" selected disabled>Обери напрям</option>
+                        <option value="Frontend">Frontend</option>
+                        <option value="Backend">Backend</option>
+                        <option value="JavaScript">JavaScript</option>
+                        <option value="QA">QA</option>
+                        <option value="DevOps">DevOps</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="taskDescription">Опис задачі</label>
+                    <textarea id="taskDescription" name="description" rows="5" maxlength="2000"
+                        placeholder="Що потрібно зробити? Який результат очікується?" required></textarea>
+                </div>
+
+                <div class="task-form-actions d-flex">
+                    <button class="btn-primary" type="submit" disabled>Створити задачу</button>
+                    <a class="btn-secondary" href="index.html">Скасувати</a>
+                </div>
+
+            </form>
+        </section>
+    </main>
+</body>
+
+</html>
