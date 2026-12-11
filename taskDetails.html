@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DEV-103 — Деталі задачі — DevReview</title>
+    <title>Деталі задачі — DevReview</title>
     <link rel="stylesheet" href="assets/styles/_variables.css" />
     <link rel="stylesheet" href="assets/styles/style.css" />
     <script src="assets/scripts/main.js" defer></script>
@@ -14,70 +14,73 @@
     <header class="main-header">
         <div class="container d-flex vertical-center">
             <a class="logo" href="index.html">DevReview</a>
-            <a class="auth-link" href="index.html#in-review">До дошки</a>
+            <a class="auth-link" id="backToBoard" href="index.html">До дошки</a>
         </div>
     </header>
 
     <main class="container task-details-main">
-        <header class="task-details-heading">
-            <div class="task-meta d-flex vertical-center">
-                <span class="task-id">DEV-103</span>
-                <span class="task-status">На рев’ю</span>
-            </div>
-
-            <h1>Додати перевірку даних форми</h1>
-            <span class="task-tag">JavaScript</span>
-        </header>
-
-        <div class="task-details-layout">
-            <section class="task-panel" aria-labelledby="description-title">
-                <h2 id="description-title">Опис задачі</h2>
-                <p>
-                    Додай перевірку назви й опису у формі створення задачі.
-                    Якщо поле порожнє або містить лише пробіли, покажи під ним
-                    повідомлення та збережи введені користувачем дані.
-                </p>
-
-                <h3>Критерії готовності</h3>
-                <ul class="task-criteria">
-                    <li>Форма відхиляє порожню назву й назву з одних пробілів.</li>
-                    <li>Повідомлення пояснює, яке поле потрібно виправити.</li>
-                    <li>Після виправлення помилка зникає.</li>
-                </ul>
-
-                <h3>Pull request</h3>
-                <p class="task-pr-empty">Стажер ще не додав посилання.</p>
-            </section>
-
-            <section class="task-panel" aria-labelledby="review-title">
-                <h2 id="review-title">Рев’ю ментора</h2>
-
-                <div class="mentor-feedback">
-                    <h3>Останній коментар</h3>
-                    <p>
-                        Перевір, що форма показує помилку, якщо поле містить лише пробіли.
-                    </p>
+        <p id="taskMessage" role="status"></p>
+        <div id="taskContent" hidden>
+            <header class="task-details-heading">
+                <div class="task-meta d-flex vertical-center">
+                    <span class="task-id">DEV-103</span>
+                    <span class="task-status">На рев’ю</span>
                 </div>
 
-                <form class="mentor-review-form" id="mentorReviewForm" method="post">
-                    <div class="form-field">
-                        <label for="reviewDecision">Рішення ментора</label>
-                        <select id="reviewDecision" name="decision" required>
-                            <option value="" selected disabled>Обери рішення</option>
-                            <option value="approved">Погодити роботу</option>
-                            <option value="changes_requested">Повернути на доопрацювання</option>
-                        </select>
+                <h1>Додати перевірку даних форми</h1>
+                <span class="task-tag">JavaScript</span>
+            </header>
+
+            <div class="task-details-layout">
+                <section class="task-panel" aria-labelledby="description-title">
+                    <h2 id="description-title">Опис задачі</h2>
+                    <p id="taskDescription"></p>
+
+                    <div id="validationCriteria">
+                        <h3>Критерії готовності</h3>
+                        <ul class="task-criteria">
+                            <li>Форма відхиляє порожню назву й назву з одних пробілів.</li>
+                            <li>Повідомлення пояснює, яке поле потрібно виправити.</li>
+                            <li>Після виправлення помилка зникає.</li>
+                        </ul>
                     </div>
 
-                    <div class="form-field">
-                        <label for="reviewComment">Новий коментар</label>
-                        <textarea id="reviewComment" name="comment" rows="4" maxlength="2000"
-                            placeholder="Що перевірено або що потрібно виправити?"></textarea>
+                    <h3>Pull request</h3>
+                    <p class="task-pr-empty">Стажер ще не додав посилання.</p>
+                </section>
+
+                <section class="task-panel" aria-labelledby="review-title">
+                    <h2 id="review-title">Рев’ю ментора</h2>
+
+                    <div class="mentor-feedback">
+                        <h3>Останній коментар</h3>
+                        <p>
+                            Перевір, що форма показує помилку, якщо поле містить лише пробіли.
+                        </p>
                     </div>
 
-                    <button class="btn-primary" type="submit" disabled>Зберегти рев’ю</button>
-                </form>
-            </section>
+                    <p id="emptyFeedback" hidden>Ментор ще не залишав коментарів.</p>
+
+                    <form class="mentor-review-form" id="mentorReviewForm" method="post">
+                        <div class="form-field">
+                            <label for="reviewDecision">Рішення ментора</label>
+                            <select id="reviewDecision" name="decision" required>
+                                <option value="" selected disabled>Обери рішення</option>
+                                <option value="approved">Погодити роботу</option>
+                                <option value="changes_requested">Повернути на доопрацювання</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="reviewComment">Новий коментар</label>
+                            <textarea id="reviewComment" name="comment" rows="4" maxlength="2000"
+                                placeholder="Що перевірено або що потрібно виправити?"></textarea>
+                        </div>
+
+                        <button class="btn-primary" type="submit" disabled>Зберегти рев’ю</button>
+                    </form>
+                </section>
+            </div>
         </div>
     </main>
 </body>

@@ -67,7 +67,11 @@ function createTaskCard(task) {
   id.textContent = `DEV-${task.id}`;
 
   const title = document.createElement("h3");
-  title.textContent = task.title;
+  const link = document.createElement("a");
+  link.className = "task-card-link";
+  link.href = `taskDetails.html?id=${task.id}`;
+  link.textContent = task.title;
+  title.append(link);
 
   const category = document.createElement("span");
   category.className = "task-tag";
@@ -101,5 +105,78 @@ function showSavedTasks() {
   }
 }
 
+const demoTasks = [
+  {
+    "id": 101,
+    "status": "todo",
+    "title": "Додати фільтрацію товарів за ціною",
+    "category": "Frontend",
+    "description": "Додай вибір мінімальної та максимальної ціни й підказку для порожнього результату."
+  },
+  {
+    "id": 102,
+    "status": "in-progress",
+    "title": "Зверстати форму входу",
+    "category": "Frontend",
+    "description": "Створи адаптивну форму з полями електронної пошти й пароля."
+  },
+  {
+    "id": 103,
+    "status": "in-review",
+    "title": "Додати перевірку даних форми",
+    "category": "JavaScript",
+    "description": "Додай перевірку назви й опису у формі створення задачі. Якщо поле містить лише пробіли, покажи повідомлення та збережи введені дані."
+  },
+  {
+    "id": 104,
+    "status": "done",
+    "title": "Налаштувати публікацію на GitHub Pages",
+    "category": "DevOps",
+    "description": "Налаштуй публікацію дошки з гілки main і перевір підключення стилів."
+  }
+];
+
+const statusLabels = {
+  todo: "До виконання",
+  "in-progress": "У роботі",
+  "in-review": "На рев’ю",
+  done: "Виконано"
+};
+
+function showTaskDetails() {
+  const content = document.getElementById("taskContent");
+  if (!content) return;
+
+  const message = document.getElementById("taskMessage");
+  const id = Number(new URLSearchParams(window.location.search).get("id"));
+  let task = demoTasks.find(item => item.id === id);
+  if (!task) {
+    try {
+      task = getTasks().find(item => item.id === id);
+    } catch (error) {
+      console.error(error);
+      message.textContent = "Не вдалося прочитати збережені задачі.";
+      return;
+    }
+  }
+  if (!task) {
+    message.textContent = "Задачу не знайдено. Обери її на дошці.";
+    return;
+  }
+
+  document.title = `DEV-${task.id} — ${task.title} — DevReview`;
+  document.getElementById("backToBoard").href = `index.html#${task.status}`;
+  content.querySelector(".task-id").textContent = `DEV-${task.id}`;
+  content.querySelector("h1").textContent = task.title;
+  content.querySelector(".task-status").textContent = statusLabels[task.status];
+  content.querySelector(".task-tag").textContent = task.category;
+  document.getElementById("taskDescription").textContent = task.description;
+  document.getElementById("validationCriteria").hidden = task.id !== 103;
+  content.querySelector(".mentor-feedback").hidden = task.id !== 103;
+  document.getElementById("emptyFeedback").hidden = task.id === 103;
+  content.hidden = false;
+}
+
+showTaskDetails();
 setupCreateTaskForm();
 showSavedTasks();
