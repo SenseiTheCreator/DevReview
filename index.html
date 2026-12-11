@@ -35,8 +35,16 @@
         <dd>1</dd>
       </div>
     </dl>
+    <nav class="board-nav" aria-label="Перехід до колонок дошки">
+      <ul class="board-nav-list d-flex">
+        <li><a href="#todo">До виконання</a></li>
+        <li><a href="#in-progress">У роботі</a></li>
+        <li><a href="#in-review">На рев’ю</a></li>
+        <li><a href="#done">Виконано</a></li>
+      </ul>
+    </nav>
     <div class="task-board">
-      <section class="board-column">
+      <section class="board-column" id="todo">
         <h2>До виконання</h2>
 
         <article class="task-card">
@@ -46,7 +54,7 @@
         </article>
       </section>
 
-      <section class="board-column">
+      <section class="board-column" id="in-progress">
         <h2>У роботі</h2>
 
         <article class="task-card">
@@ -56,7 +64,7 @@
         </article>
       </section>
 
-      <section class="board-column">
+      <section class="board-column" id="in-review">
         <h2>На рев’ю</h2>
 
         <article class="task-card">
@@ -66,7 +74,7 @@
         </article>
       </section>
 
-      <section class="board-column">
+      <section class="board-column" id="done">
         <h2>Виконано</h2>
 
         <article class="task-card">
