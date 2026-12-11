@@ -151,12 +151,47 @@ h1 {
   font-size: 14px;
 }
 
+.task-review {
+  margin-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.task-review summary {
+  padding: 12px 0;
+  color: var(--color-primary);
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.task-review summary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.review-comment {
+  padding-left: 12px;
+  border-left: 2px solid var(--color-border);
+}
+
+.review-comment h4 {
+  margin-bottom: 4px;
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.review-comment p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 @media (min-width: 768px) {
   .board-stats {
     gap: 16px;
   }
 
-    .board-nav {
+  .board-nav {
     margin-bottom: 24px;
   }
 
