@@ -98,6 +98,7 @@ function showSavedTasks() {
       column.append(card);
     }
 
+    document.getElementById("reviewCount").textContent = board.querySelectorAll("#in-review .task-card").length;
     totalTasks.textContent = board.querySelectorAll(".task-card").length;
   } catch (error) {
     console.error("Не вдалося завантажити збережені задачі", error);
@@ -145,6 +146,27 @@ const statusLabels = {
   done: "Виконано"
 };
 
+function getPullRequestUrl(value) {
+  const match = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/pull\/([1-9]\d*)\/?(?:[?#][^\s]*)?$/i.exec(value.trim());
+  if (!match || [".", ".."].includes(match[1]) || [".", ".."].includes(match[2])) return "";
+  return `https://github.com/${match[1]}/${match[2]}/pull/${match[3]}`;
+}
+
+function moveTask(task, nextStatus, changes = {}) {
+  const tasks = getTasks();
+  const storedTask = tasks.find(item => item.id === task.id);
+  const current = storedTask || demoTasks.find(item => item.id === task.id);
+  if (!current || current.status !== task.status) {
+    window.location.reload();
+    return;
+  }
+  const updated = { ...current, ...changes, status: nextStatus };
+  if (storedTask) Object.assign(storedTask, updated);
+  else tasks.push(updated);
+  localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+  window.location.href = `index.html#${nextStatus}`;
+}
+
 function showTaskDetails() {
   const content = document.getElementById("taskContent");
   if (!content) return;
@@ -178,25 +200,37 @@ function showTaskDetails() {
   startAction.hidden = task.status !== "todo";
   document.getElementById("startTask").onclick = () => {
     try {
-      const tasks = getTasks();
-      const storedTask = tasks.find(item => item.id === id);
-      if (storedTask && storedTask.status !== "todo") {
-        window.location.reload();
-        return;
-      }
-
-      if (storedTask) {
-        storedTask.status = "in-progress";
-      } else {
-        tasks.push({ ...task, status: "in-progress" });
-      }
-      localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+      moveTask(task, "in-progress");
     } catch (error) {
       console.error(error);
       message.textContent = "Не вдалося зберегти статус задачі. Спробуй ще раз.";
       return;
     }
-    window.location.href = "index.html#in-progress";
+
+  };
+  const savedUrl = getPullRequestUrl(task.prUrl || "");
+  const link = document.getElementById("prLink");
+  link.hidden = !savedUrl;
+  if (savedUrl) link.href = savedUrl;
+  document.getElementById("emptyPr").hidden = Boolean(savedUrl) || task.status === "in-progress";
+  const form = document.getElementById("prForm");
+  form.parentElement.hidden = task.status !== "in-progress";
+  const input = document.getElementById("prUrl");
+  input.oninput = () => input.setCustomValidity("");
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const prUrl = getPullRequestUrl(input.value);
+    if (!prUrl) {
+      input.setCustomValidity("Введи посилання виду https://github.com/owner/repo/pull/123");
+      input.reportValidity();
+      return;
+    }
+    try {
+      moveTask(task, "in-review", { prUrl });
+    } catch (error) {
+      console.error(error);
+      message.textContent = "Не вдалося зберегти посилання. Спробуй ще раз.";
+    }
   };
   content.hidden = false;
 }

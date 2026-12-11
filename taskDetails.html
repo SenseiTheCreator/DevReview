@@ -49,7 +49,17 @@
                     </div>
 
                     <h3>Pull request</h3>
-                    <p class="task-pr-empty">Стажер ще не додав посилання.</p>
+                    <a id="prLink" class="task-card-link" target="_blank" rel="noopener noreferrer" hidden>Відкрити PR на GitHub</a>
+                    <p id="emptyPr" class="task-pr-empty">Стажер ще не додав посилання.</p>
+                    <div hidden>
+                        <form id="prForm" class="mentor-review-form">
+                            <div class="form-field">
+                                <label for="prUrl">Посилання на GitHub PR</label>
+                                <input id="prUrl" type="url" placeholder="https://github.com/owner/repo/pull/123" required />
+                            </div>
+                            <button type="submit" class="btn-primary">Надіслати на рев’ю</button>
+                        </form>
+                    </div>
                 </section>
 
                 <section class="task-panel" aria-labelledby="review-title">
