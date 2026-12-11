@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Вхід — DevReview</title>
+    <link rel="stylesheet" href="assets/styles/_variables.css" />
+    <link rel="stylesheet" href="assets/styles/style.css" />
+</head>
+
+<body class="auth-page">
+    <header class="main-header">
+        <div class="container d-flex vertical-center">
+            <a class="logo" href="index.html">DevReview</a>
+            <a class="auth-link" href="index.html">До дошки</a>
+        </div>
+    </header>
+
+    <main class="auth-main container">
+        <section class="auth-card" aria-labelledby="login-title">
+            <h1 id="login-title">Вхід у DevReview</h1>
+            <p class="auth-description">Увійди до свого облікового запису стажера або ментора.</p>
+
+            <form class="auth-form" id="loginForm" method="post">
+                <div class="form-field">
+                    <label for="email">Електронна пошта</label>
+                    <input type="email" id="email" name="email" placeholder="name@example.com" autocomplete="username"
+                        required />
+                </div>
+
+                <div class="form-field">
+                    <label for="password">Пароль</label>
+                    <input type="password" id="password" name="password" autocomplete="current-password" required />
+                </div>
+
+                <button class="auth-submit" type="submit" disabled>Увійти</button>
+                <p class="auth-note">Демо: вхід стане доступним після підключення сервера.</p>
+            </form>
+        </section>
+    </main>
+</body>
+
+</html>
