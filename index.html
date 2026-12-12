@@ -26,17 +26,17 @@
     <dl class="board-stats">
       <div class="stat-card">
         <dt>Усього задач</dt>
-        <dd id="totalTasks">4</dd>
+        <dd id="totalTasks">—</dd>
       </div>
 
       <div class="stat-card">
         <dt>На рев’ю</dt>
-        <dd id="reviewCount">1</dd>
+        <dd id="reviewCount">—</dd>
       </div>
 
       <div class="stat-card">
         <dt>Виконано</dt>
-        <dd>1</dd>
+        <dd id="doneCount">—</dd>
       </div>
     </dl>
     <nav class="board-nav" aria-label="Перехід до колонок дошки">
@@ -47,53 +47,32 @@
         <li><a href="#done">Виконано</a></li>
       </ul>
     </nav>
+    <p id="boardMessage" role="status"></p>
+    <template id="reviewTemplate">
+      <details class="task-review">
+        <summary>Деталі рев’ю</summary>
+
+        <div class="review-comment">
+          <h4>Коментар ментора</h4>
+          <p></p>
+        </div>
+      </details>
+    </template>
     <div class="task-board">
       <section class="board-column" id="todo">
         <h2>До виконання</h2>
-
-        <article class="task-card" data-task-id="101">
-          <span class="task-id">DEV-101</span>
-          <h3><a class="task-card-link" href="taskDetails.html?id=101">Додати фільтрацію товарів за ціною</a></h3>
-          <span class="task-tag">Frontend</span>
-        </article>
       </section>
 
       <section class="board-column" id="in-progress">
         <h2>У роботі</h2>
-
-        <article class="task-card" data-task-id="102">
-          <span class="task-id">DEV-102</span>
-          <h3><a class="task-card-link" href="taskDetails.html?id=102">Зверстати форму входу</a></h3>
-          <span class="task-tag">Frontend</span>
-        </article>
       </section>
 
       <section class="board-column" id="in-review">
         <h2>На рев’ю</h2>
-
-        <article class="task-card" data-task-id="103">
-          <span class="task-id">DEV-103</span>
-          <h3><a class="task-card-link" href="taskDetails.html?id=103">Додати перевірку даних форми</a></h3>
-          <span class="task-tag">JavaScript</span>
-          <details class="task-review">
-            <summary>Деталі рев’ю</summary>
-
-            <div class="review-comment">
-              <h4>Коментар ментора</h4>
-              <p>Перевір, що форма показує помилку, якщо поле містить лише пробіли.</p>
-            </div>
-          </details>
-        </article>
       </section>
 
       <section class="board-column" id="done">
         <h2>Виконано</h2>
-
-        <article class="task-card" data-task-id="104">
-          <span class="task-id">DEV-104</span>
-          <h3><a class="task-card-link" href="taskDetails.html?id=104">Налаштувати публікацію на GitHub Pages</a></h3>
-          <span class="task-tag">DevOps</span>
-        </article>
       </section>
     </div>
   </main>
