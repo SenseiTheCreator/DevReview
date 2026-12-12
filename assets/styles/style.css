@@ -8,6 +8,10 @@ body {
   font-family: var(--font-body);
   color: var(--text-primary);
   background-color: var(--color-bg-accent);
+  min-height: 100vh;
+  background-image: radial-gradient(ellipse at 75% 0, #73e2bc10, transparent 65%);
+  background-size: 100% 640px;
+  background-repeat: no-repeat;
 }
 
 a {
@@ -31,6 +35,11 @@ a {
 .main-header {
   padding: 18px 0;
   border-bottom: 1px solid var(--color-border);
+  background-color: #101716cc;
+  background-image: linear-gradient(90deg, transparent, #73e2bc80, transparent);
+  background-size: 100% 1px;
+  background-position: bottom;
+  background-repeat: no-repeat;
 }
 
 .main-header .container {
@@ -64,6 +73,10 @@ h1 {
   background-color: var(--color-secondary);
   border: 1px solid var(--color-border);
   border-radius: 12px;
+  --accent: var(--color-primary);
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--accent) 9%, transparent));
 }
 
 .stat-card dt {
@@ -73,9 +86,9 @@ h1 {
 }
 
 .stat-card dd {
-  color: var(--color-primary);
   font-size: 22px;
   font-weight: 700;
+  color: var(--accent);
 }
 
 .board-nav {
@@ -105,14 +118,6 @@ h1 {
   color: var(--color-primary);
 }
 
-.board-column {
-  scroll-margin-top: 16px;
-}
-
-.board-column:target {
-  border-color: var(--color-primary);
-}
-
 .task-board {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
@@ -124,10 +129,7 @@ h1 {
   border: 1px solid var(--color-border);
   border-radius: 12px;
   scroll-margin-top: 16px;
-}
-
-.board-column:target {
-  border-color: var(--color-primary);
+  background-color: #10171680;
 }
 
 .board-column h2 {
@@ -152,7 +154,11 @@ h1 {
 
 .task-tag {
   color: var(--color-primary);
-  font-size: 14px;
+  display: inline-block;
+  padding: 4px 9px;
+  background-color: #73e2bc12;
+  border-radius: 6px;
+  font-size: 13px;
 }
 
 .task-review {
@@ -528,6 +534,167 @@ h1 {
   resize: vertical;
 }
 
+.logo::before {
+  content: "</>";
+  display: inline-block;
+  margin-right: 9px;
+  padding: 6px 5px;
+  background-color: var(--color-primary);
+  border-radius: 8px;
+  color: var(--color-bg-accent);
+  font: bold 14px monospace;
+  vertical-align: 2px;
+}
+
+.stat-card:nth-child(2),
+#in-review {
+  --accent: #c3afff;
+}
+
+.stat-card:first-child,
+#in-progress {
+  --accent: #8ecbff;
+}
+
+#todo {
+  --accent: var(--text-secondary);
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 30%;
+  pointer-events: none;
+  background: repeating-radial-gradient(ellipse 70% 135% at 100% 145%,
+    transparent 0 7px, var(--accent) 8px, transparent 9px);
+  mask-image: linear-gradient(110deg, transparent 20%, #000);
+  opacity: 0.34;
+}
+
+.board-column h2::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  vertical-align: 3px;
+  border-radius: 50%;
+  background-color: var(--accent, var(--color-primary));
+  box-shadow: 0 0 10px var(--accent, var(--color-primary));
+}
+
+.board-column:target {
+  border-color: var(--accent, var(--color-primary));
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent, var(--color-primary)) 12%, transparent);
+}
+
+.task-card,
+.task-panel,
+.task-create-card,
+.auth-card {
+  overflow-wrap: anywhere;
+  background-image: linear-gradient(145deg, #ffffff05, transparent 60%);
+  box-shadow: inset 0 1px #ffffff0d, 0 8px 24px #0002;
+}
+
+.form-field:focus-within label {
+  color: var(--color-primary);
+}
+
+.form-field :is(input, select, textarea):focus,
+.board-nav a:focus-visible {
+  box-shadow: 0 0 0 5px #73e2bc14;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .logo:hover {
+    text-shadow: 0 0 16px #73e2bc80;
+  }
+
+  .task-card:hover,
+  .task-card:focus-within {
+    box-shadow: inset 0 0 0 1px #73e2bc66, 0 10px 22px #0004;
+  }
+
+  .board-nav a:hover,
+  .btn-secondary:hover {
+    background-color: #73e2bc12;
+  }
+
+  .btn-primary:not(:disabled):hover,
+  .auth-submit:enabled:hover {
+    background-color: #95f2d2;
+    box-shadow: 0 5px 20px #73e2bc30;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .stat-card,
+  .task-card,
+  .auth-card,
+  .task-create-card,
+  .task-panel,
+  .task-review[open] .review-comment {
+    animation: fade-up 320ms ease-out backwards;
+  }
+
+  .stat-card:nth-child(2),
+  .task-panel:nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  .stat-card:nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .logo,
+  .board-column,
+  .board-nav a,
+  .task-card,
+  .task-card-link,
+  .btn-primary,
+  .btn-secondary,
+  .auth-submit,
+  .form-field :is(input, select, textarea, label) {
+    transition: transform 180ms ease, box-shadow 180ms ease, color 180ms ease,
+      border-color 180ms ease, background-color 180ms ease, text-shadow 180ms ease;
+  }
+
+  .stat-card::after {
+    transition: transform 500ms ease, opacity 500ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .stat-card:hover::after {
+      transform: scale(1.12);
+      opacity: 0.55;
+    }
+
+    .task-card:hover,
+    .btn-primary:not(:disabled):hover,
+    .auth-submit:enabled:hover {
+      transform: translateY(-3px);
+    }
+  }
+
+  .btn-primary:not(:disabled):active,
+  .btn-secondary:active,
+  .auth-submit:enabled:active {
+    transform: scale(0.97);
+  }
+}
+
 @media (min-width: 768px) {
   .board-stats {
     gap: 16px;
@@ -592,7 +759,7 @@ h1 {
     flex-direction: row;
   }
 
-    .task-details-main {
+  .task-details-main {
     padding: 40px 0;
   }
 
