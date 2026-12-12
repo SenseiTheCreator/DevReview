@@ -1,20 +1,5 @@
 const TASKS_KEY = "devreview.tasks";
 
-// GitHub Pages keeps the browser demo; Express and Render use PostgreSQL.
-const browserDemo = location.hostname.endsWith(".github.io") ||
-  location.protocol === "file:" || location.port === "5500";
-
-async function taskRequest(path = "", method = "GET", body) {
-  const response = await fetch("/api/tasks" + path, {
-    method,
-    headers: body ? { "Content-Type": "application/json" } : {},
-    body: body ? JSON.stringify(body) : undefined
-  });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error || "Помилка сервера.");
-  return result;
-}
-
 function getTasks() {
   const savedTasks = localStorage.getItem(TASKS_KEY);
   return savedTasks ? JSON.parse(savedTasks) : [];
@@ -31,7 +16,7 @@ function setupCreateTaskForm() {
   const message = document.getElementById("taskFormMessage");
   const submitButton = form.querySelector('button[type="submit"]');
 
-  form.addEventListener("submit", async (event) => {
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
 
     const title = titleInput.value.trim();
@@ -46,20 +31,23 @@ function setupCreateTaskForm() {
     }
 
     try {
-      submitButton.disabled = true;
-      const values = { title, category: categorySelect.value, description };
-      if (browserDemo) {
-        const tasks = getTasks();
-        const id = tasks.reduce((max, task) => Math.max(max, task.id), 104) + 1;
-        tasks.push({ ...values, id, status: "todo" });
-        localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
-      } else {
-        await taskRequest("", "POST", values);
-      }
+      const tasks = getTasks();
+
+      const lastId = tasks.reduce((max, task) => Math.max(max, task.id), 104);
+
+      const newTask = {
+        id: lastId + 1,
+        title,
+        category: categorySelect.value,
+        description,
+        status: "todo"
+      };
+
+      tasks.push(newTask);
+      localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
     } catch (error) {
       console.error("Не вдалося зберегти задачу", error);
-      submitButton.disabled = false;
-      message.textContent = "Не вдалося зберегти задачу. Перевір підключення й повтори спробу.";
+      message.textContent = "Не вдалося зберегти задачу в цьому браузері.";
       message.hidden = false;
       return;
     }
@@ -94,7 +82,7 @@ function createTaskCard(task) {
   return card;
 }
 
-async function showSavedTasks() {
+function showSavedTasks() {
   const board = document.querySelector(".task-board");
 
   if (!board) return;
@@ -102,7 +90,7 @@ async function showSavedTasks() {
   const totalTasks = document.getElementById("totalTasks");
 
   try {
-    const tasks = browserDemo ? getTasks() : await taskRequest();
+    const tasks = getTasks();
 
     for (const task of tasks) {
       const column = document.getElementById(task.status);
@@ -164,12 +152,7 @@ function getPullRequestUrl(value) {
   return `https://github.com/${match[1]}/${match[2]}/pull/${match[3]}`;
 }
 
-async function moveTask(task, nextStatus, changes = {}) {
-  if (!browserDemo) {
-    await taskRequest(`/${task.id}`, "PATCH", { status: nextStatus, ...changes });
-    window.location.href = `index.html#${nextStatus}`;
-    return;
-  }
+function moveTask(task, nextStatus, changes = {}) {
   const tasks = getTasks();
   const storedTask = tasks.find(item => item.id === task.id);
   const current = storedTask || demoTasks.find(item => item.id === task.id);
@@ -184,7 +167,7 @@ async function moveTask(task, nextStatus, changes = {}) {
   window.location.href = `index.html#${nextStatus}`;
 }
 
-async function showTaskDetails() {
+function showTaskDetails() {
   const content = document.getElementById("taskContent");
   if (!content) return;
 
@@ -192,12 +175,10 @@ async function showTaskDetails() {
   const id = Number(new URLSearchParams(window.location.search).get("id"));
   let task;
   try {
-    task = browserDemo
-      ? getTasks().find(item => item.id === id) || demoTasks.find(item => item.id === id)
-      : await taskRequest(`/${id}`);
+    task = getTasks().find(item => item.id === id) || demoTasks.find(item => item.id === id);
   } catch (error) {
     console.error(error);
-    message.textContent = error.message || "Не вдалося прочитати задачу.";
+    message.textContent = "Не вдалося прочитати збережені задачі.";
     return;
   }
   if (!task) {
@@ -217,9 +198,9 @@ async function showTaskDetails() {
   document.getElementById("emptyFeedback").hidden = task.id === 103;
   const startAction = document.getElementById("startTaskAction");
   startAction.hidden = task.status !== "todo";
-  document.getElementById("startTask").onclick = async () => {
+  document.getElementById("startTask").onclick = () => {
     try {
-      await moveTask(task, "in-progress");
+      moveTask(task, "in-progress");
     } catch (error) {
       console.error(error);
       message.textContent = "Не вдалося зберегти статус задачі. Спробуй ще раз.";
@@ -236,7 +217,7 @@ async function showTaskDetails() {
   form.parentElement.hidden = task.status !== "in-progress";
   const input = document.getElementById("prUrl");
   input.oninput = () => input.setCustomValidity("");
-  form.onsubmit = async (event) => {
+  form.onsubmit = (event) => {
     event.preventDefault();
     const prUrl = getPullRequestUrl(input.value);
     if (!prUrl) {
@@ -245,7 +226,7 @@ async function showTaskDetails() {
       return;
     }
     try {
-      await moveTask(task, "in-review", { prUrl });
+      moveTask(task, "in-review", { prUrl });
     } catch (error) {
       console.error(error);
       message.textContent = "Не вдалося зберегти посилання. Спробуй ще раз.";
