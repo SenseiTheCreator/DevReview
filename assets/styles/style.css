@@ -32,6 +32,10 @@ a {
   margin: 0 auto;
 }
 
+main.container {
+  padding: 24px 0 40px;
+}
+
 .main-header {
   padding: 18px 0;
   border-bottom: 1px solid var(--color-border);
@@ -75,6 +79,8 @@ h1 {
 }
 
 .stat-card {
+  display: flex;
+  flex-direction: column;
   padding: 10px;
   background-color: var(--color-secondary);
   border: 1px solid var(--color-border);
@@ -92,23 +98,26 @@ h1 {
 }
 
 .stat-card dd {
+  margin-top: auto;
   font-size: 22px;
   font-weight: 700;
   color: var(--accent);
 }
 
 .board-nav {
-  margin-bottom: 16px;
+  margin-bottom: 24px;
 }
 
 .board-nav-list {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   list-style: none;
 }
 
 .board-nav a {
   display: flex;
+  justify-content: center;
   align-items: center;
   min-height: 44px;
   padding: 0 12px;
@@ -138,8 +147,11 @@ h1 {
   background-color: #10171680;
 }
 
-.board-column h2 {
+.board-column h2:not(:last-child) {
   margin-bottom: 16px;
+}
+
+.board-column h2 {
   font-size: 18px;
 }
 
@@ -150,11 +162,11 @@ h1 {
 }
 
 .task-card + .task-card {
-  margin-top: 12px;
+  margin-top: 16px;
 }
 
 .task-card h3 {
-  margin: 8px 0 16px;
+  margin: 12px 0;
   font-size: 16px;
 }
 
@@ -197,7 +209,7 @@ h1 {
 }
 
 .task-review[open] summary {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .review-comment {
@@ -226,7 +238,6 @@ h1 {
 
 .auth-main {
   flex: 1;
-  padding: 32px 0;
 }
 
 .auth-card {
@@ -258,10 +269,12 @@ h1 {
 
 .auth-form {
   margin-top: 24px;
-  gap: 18px;
+  gap: 16px;
 }
 
 .form-field {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -308,7 +321,7 @@ h1 {
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
-  margin: 24px 0;
+  margin-bottom: 24px;
 }
 
 .board-heading h1 {
@@ -372,10 +385,6 @@ h1 {
   outline-offset: 2px;
 }
 
-.task-create-main {
-  padding: 24px 0;
-}
-
 .task-create-card {
   max-width: 680px;
   margin: 0 auto;
@@ -399,7 +408,7 @@ h1 {
 
 .task-create-form {
   display: grid;
-  gap: 18px;
+  gap: 16px;
   margin-top: 24px;
 }
 
@@ -427,7 +436,8 @@ h1 {
 
 .task-form-actions {
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  margin-top: 8px;
 }
 
 .task-card-link {
@@ -462,12 +472,9 @@ h1 {
   outline-offset: 3px;
 }
 
-.task-details-main {
-  padding: 24px 0 32px;
-}
-
 .task-details-heading {
-  margin-bottom: 20px;
+  overflow-wrap: anywhere;
+  margin-bottom: 24px;
 }
 
 .task-meta {
@@ -490,6 +497,7 @@ h1 {
 
 .task-details-layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
@@ -533,6 +541,10 @@ h1 {
   display: grid;
   gap: 16px;
   margin-top: 24px;
+}
+
+#prForm {
+  margin-top: 12px;
 }
 
 .mentor-review-form textarea {
@@ -731,7 +743,11 @@ h1 {
   display: none;
 }
 
-#authMessage,
+#authMessage {
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
 #taskMessage:not(:empty),
 #boardMessage:not(:empty) {
   color: var(--text-secondary);
@@ -759,8 +775,13 @@ h1 {
     gap: 16px;
   }
 
-  .board-nav {
-    margin-bottom: 24px;
+  main.container {
+    padding: 32px 0 56px;
+  }
+
+  .board-nav-list {
+    display: flex;
+    flex-wrap: wrap;
   }
 
   .board-nav a {
@@ -791,7 +812,7 @@ h1 {
     font-size: 12px;
   }
 
-  .auth-main {
+  main.auth-main {
     display: grid;
     place-items: center;
     padding: 48px 0;
@@ -809,11 +830,6 @@ h1 {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    margin: 32px 0 24px;
-  }
-
-  .task-create-main {
-    padding: 40px 0;
   }
 
   .task-create-card {
@@ -826,10 +842,6 @@ h1 {
 
   .task-form-actions {
     flex-direction: row;
-  }
-
-  .task-details-main {
-    padding: 40px 0;
   }
 
   .task-details-heading h1 {
