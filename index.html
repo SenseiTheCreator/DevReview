@@ -14,14 +14,18 @@
   <header class="main-header">
     <div class="container d-flex vertical-center">
       <a class="logo" href="index.html">DevReview</a>
-      <a class="auth-link" href="login.html">Увійти</a>
+      <a class="auth-link" id="loginLink" href="login.html">Увійти</a>
+      <div class="account" id="account" hidden>
+        <span class="user-role"></span>
+        <button class="auth-link" type="button">Вийти</button>
+      </div>
     </div>
   </header>
 
   <main class="container">
     <div class="board-heading d-flex">
       <h1>Дошка задач</h1>
-      <a class="btn-primary" href="createTask.html">Створити задачу</a>
+      <a class="btn-primary" href="createTask.html" hidden>Створити задачу</a>
     </div>
     <dl class="board-stats">
       <div class="stat-card">

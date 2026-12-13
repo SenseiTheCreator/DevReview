@@ -695,6 +695,46 @@ h1 {
   }
 }
 
+[hidden] {
+  display: none !important;
+}
+
+.account {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  column-gap: 14px;
+  margin-left: 12px;
+  font-size: 14px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.logo {
+  white-space: nowrap;
+}
+
+button.auth-link {
+  font-family: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+#authMessage:empty {
+  display: none;
+}
+
+#authMessage,
+#taskMessage:not(:empty),
+#boardMessage:not(:empty) {
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
 @media (min-width: 768px) {
   .board-stats {
     gap: 16px;

@@ -1,7 +1,7 @@
 const API_URL = location.hostname === "senseithecreator.github.io" || location.protocol === "file:"
   ? ""
   : ["localhost", "127.0.0.1"].includes(location.hostname)
-    ? "http://localhost:3000"
+    ? location.port === "5500" ? location.protocol + "//" + location.hostname + ":3000" : location.origin
     : location.origin;
 
 const demoTasks = [
@@ -66,14 +66,14 @@ function demoRequest(id, method, data) {
   return task;
 }
 
-async function requestTasks(id, method = "GET", data) {
-  if (!API_URL) return demoRequest(id, method, data);
+let viewer = null;
 
-  const url = id ? `${API_URL}/api/tasks/${id}` : `${API_URL}/api/tasks`;
+async function request(url, method = "GET", data) {
   let response;
   try {
-    response = await fetch(url, {
+    response = await fetch(API_URL + url, {
       method,
+      credentials: "include",
       headers: data ? { "Content-Type": "application/json" } : {},
       body: JSON.stringify(data),
       signal: AbortSignal.timeout(70000),
@@ -82,10 +82,105 @@ async function requestTasks(id, method = "GET", data) {
     throw new Error("Немає зв’язку із сервером. Перевір підключення й спробуй ще раз.");
   }
   const result = await response.json().catch(() => null);
-  if (!response.ok || !result) {
-    throw new Error(Object.values(result?.fields ?? {})[0] || result?.error || "Помилка сервера.");
+  if (response.status === 401 && !document.getElementById("loginForm")) {
+    location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search));
   }
+  if (!response.ok || !result)
+    throw new Error(Object.values(result?.fields ?? {})[0] || result?.error || "Помилка сервера.");
   return result;
+}
+
+function requestTasks(id, method = "GET", data) {
+  if (!API_URL) return demoRequest(id, method, data);
+  return request(id ? "/api/tasks/" + id : "/api/tasks", method, data);
+}
+
+function setupLogin(form) {
+  const button = form.querySelector("button");
+  const toggle = document.getElementById("authToggle");
+  const note = document.getElementById("authMessage");
+  const description = document.querySelector(".auth-description");
+  const title = document.getElementById("login-title");
+  if (!API_URL) {
+    description.textContent = "Це локальна демоверсія. Облікові записи доступні у серверній версії.";
+    form.hidden = true;
+    toggle.hidden = true;
+    return;
+  }
+  let register = false;
+  button.disabled = false;
+  toggle.onclick = () => {
+    register = !register;
+    title.textContent = register ? "Створити акаунт" : "Вхід у DevReview";
+    document.title = title.textContent + " — DevReview";
+    description.textContent = register
+      ? "Нові користувачі отримують роль стажера. Пароль має містити від 8 до 128 символів."
+      : "Увійди до свого облікового запису стажера або ментора.";
+    button.textContent = register ? "Зареєструватися" : "Увійти";
+    toggle.textContent = register ? "Уже є акаунт? Увійти" : "Створити акаунт стажера";
+    form.elements.password.autocomplete = register ? "new-password" : "current-password";
+    form.elements.password.value = "";
+    note.textContent = "";
+  };
+
+  form.onsubmit = async event => {
+    event.preventDefault();
+    button.disabled = toggle.disabled = true;
+    note.textContent = register ? "Створюємо акаунт…" : "Входимо…";
+    try {
+      const user = await request(register ? "/api/register" : "/api/login", "POST",
+        Object.fromEntries(new FormData(form)));
+      const next = new URLSearchParams(location.search).get("next");
+      const allowed = /^taskDetails\.html\?id=\d+$/.test(next) ||
+        (next === "createTask.html" && user.role === "mentor");
+      form.reset();
+      location.replace(allowed ? next : "index.html");
+    } catch (error) {
+      note.textContent = error.message;
+      button.disabled = toggle.disabled = false;
+    }
+  };
+}
+
+async function initPage() {
+  const login = document.getElementById("loginForm");
+  if (login) return setupLogin(login);
+  const create = document.getElementById("createTaskForm");
+  const link = document.querySelector(".board-heading a");
+  if (API_URL) {
+    try {
+      viewer = await request("/api/me");
+    } catch (error) {
+      const note = document.getElementById("boardMessage") || document.getElementById("taskMessage")
+        || document.getElementById("taskFormMessage");
+      note.hidden = false;
+      note.textContent = error.message;
+      return;
+    }
+    if (create && viewer.role !== "mentor") return location.replace("index.html");
+    const account = document.getElementById("account");
+    if (account) {
+      const role = viewer.role === "mentor" ? "Ментор" : "Стажер";
+      account.querySelector("span").textContent = role + " · " + viewer.email;
+      const logout = account.querySelector("button");
+      logout.onclick = async () => {
+        logout.disabled = true;
+        try {
+          await request("/api/logout", "POST", {});
+          location.replace("login.html");
+        } catch (error) {
+          document.getElementById("boardMessage").textContent = error.message;
+          logout.disabled = false;
+        }
+      };
+      account.hidden = false;
+      document.getElementById("loginLink").hidden = true;
+    }
+  }
+  if (link) link.hidden = Boolean(API_URL && viewer.role !== "mentor");
+  setupCreateTaskForm();
+  showSavedTasks();
+  showTaskDetails();
 }
 
 function setupCreateTaskForm() {
@@ -231,8 +326,12 @@ async function showTaskDetails() {
   feedback.querySelector("p").textContent = task.mentorComment || "";
   document.getElementById("emptyFeedback").hidden = Boolean(task.mentorComment);
 
+  const intern = !API_URL || viewer.role === "intern";
+  const canSubmit = intern && (!task.assigneeId || task.assigneeId === viewer?.id);
+  if (task.status === "in-progress" && intern && !canSubmit)
+    message.textContent = "Задачу виконує інший стажер.";
   const start = document.getElementById("startTask");
-  document.getElementById("startTaskAction").hidden = task.status !== "todo";
+  document.getElementById("startTaskAction").hidden = !intern || task.status !== "todo";
   start.disabled = false;
   start.onclick = () => moveTask(task, { status: "in-progress" }, start);
 
@@ -240,9 +339,9 @@ async function showTaskDetails() {
   const link = document.getElementById("prLink");
   link.hidden = !savedUrl;
   if (savedUrl) link.href = savedUrl;
-  document.getElementById("emptyPr").hidden = Boolean(savedUrl) || task.status === "in-progress";
+  document.getElementById("emptyPr").hidden = Boolean(savedUrl) || (canSubmit && task.status === "in-progress");
   const form = document.getElementById("prForm");
-  form.parentElement.hidden = task.status !== "in-progress";
+  form.parentElement.hidden = !canSubmit || task.status !== "in-progress";
   const input = document.getElementById("prUrl");
   const prButton = form.querySelector("button");
   prButton.disabled = false;
@@ -261,7 +360,7 @@ async function showTaskDetails() {
 
   const review = document.getElementById("mentorReviewForm");
   const reviewButton = review.querySelector("button");
-  review.parentElement.hidden = task.status !== "in-review";
+  review.parentElement.hidden = (API_URL && viewer.role !== "mentor") || task.status !== "in-review";
   reviewButton.disabled = false;
   review.onsubmit = (event) => {
     event.preventDefault();
@@ -276,15 +375,8 @@ async function showTaskDetails() {
   content.hidden = false;
 }
 
-showTaskDetails();
-setupCreateTaskForm();
-showSavedTasks();
+initPage();
 
-window.addEventListener("pageshow", (event) => {
-  if (event.persisted) {
-    showSavedTasks();
-    showTaskDetails();
-    const message = document.getElementById("taskFormMessage");
-    if (message) message.hidden = true;
-  }
+window.addEventListener("pageshow", event => {
+  if (event.persisted) location.reload();
 });
