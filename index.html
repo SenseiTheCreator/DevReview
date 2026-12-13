@@ -13,11 +13,11 @@
 <body>
   <header class="main-header">
     <div class="container d-flex vertical-center">
-      <a class="logo" href="index.html">DevReview</a>
-      <a class="auth-link" id="loginLink" href="login.html">Увійти</a>
+      <a class="logo" href="index.html">DevReview<span class="logo-signature">SENSATiON</span></a>
+      <a class="btn-secondary" id="loginLink" href="login.html">Увійти</a>
       <div class="account" id="account" hidden>
         <span class="user-role"></span>
-        <button class="auth-link" type="button">Вийти</button>
+        <button class="btn-secondary" type="button">Вийти</button>
       </div>
     </div>
   </header>
@@ -54,7 +54,7 @@
     <p id="boardMessage" role="status"></p>
     <template id="reviewTemplate">
       <details class="task-review">
-        <summary>Деталі рев’ю</summary>
+        <summary class="btn-secondary">Деталі рев’ю</summary>
 
         <div class="review-comment">
           <h4>Коментар ментора</h4>
@@ -80,11 +80,6 @@
       </section>
     </div>
   </main>
-  <footer class="main-footer">
-    <div class="container footer-content d-flex">
-      <span class="footer-signature">SENSATiON</span>
-    </div>
-  </footer>
 </body>
 
 </html>
