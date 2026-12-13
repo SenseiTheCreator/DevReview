@@ -1,70 +1,6 @@
-const API_URL = location.hostname === "senseithecreator.github.io" || location.protocol === "file:"
-  ? ""
-  : ["localhost", "127.0.0.1"].includes(location.hostname)
-    ? location.port === "5500" ? location.protocol + "//" + location.hostname + ":3000" : location.origin
-    : location.origin;
-
-const demoTasks = [
-  {
-    "id": 101,
-    "status": "todo",
-    "title": "Додати фільтрацію товарів за ціною",
-    "category": "Frontend",
-    "description": "Додай вибір мінімальної та максимальної ціни й підказку для порожнього результату."
-  },
-  {
-    "id": 102,
-    "status": "in-progress",
-    "title": "Зверстати форму входу",
-    "category": "Frontend",
-    "description": "Створи адаптивну форму з полями електронної пошти й пароля."
-  },
-  {
-    "id": 103,
-    "mentorComment": "Перевір, що форма показує помилку, якщо поле містить лише пробіли.",
-    "status": "in-review",
-    "title": "Додати перевірку даних форми",
-    "category": "JavaScript",
-    "description": "Додай перевірку назви й опису у формі створення задачі. Якщо поле містить лише пробіли, покажи повідомлення та збережи введені дані."
-  },
-  {
-    "id": 104,
-    "status": "done",
-    "title": "Налаштувати публікацію на GitHub Pages",
-    "category": "DevOps",
-    "description": "Налаштуй публікацію дошки з гілки main і перевір підключення стилів."
-  }
-];
-
-// GitHub Pages працює локально до розгортання API на Render.
-function demoRequest(id, method, data) {
-  const key = "devreview.tasks";
-  const saved = JSON.parse(localStorage.getItem(key) || "[]");
-  const tasks = new Map(demoTasks.map(task => [task.id, task]));
-  for (const task of saved) tasks.set(task.id, task);
-
-  if (method === "GET" && !id) return [...tasks.values()];
-  let task = tasks.get(id);
-  if (method === "POST") {
-    task = { ...data, id: Math.max(...tasks.keys()) + 1, status: "todo" };
-  } else if (!task) {
-    throw new Error("Задачу не знайдено.");
-  } else if (method === "GET") {
-    return task;
-  } else {
-    const expected = data.decision ? "in-review" : data.status === "in-review" ? "in-progress" : "todo";
-    if (task.status !== expected) throw new Error("Онови сторінку, статус уже змінився.");
-    task = { ...task };
-    if (data.decision) {
-      task.status = data.decision === "approved" ? "done" : "in-progress";
-      task.mentorComment = data.comment;
-    } else {
-      Object.assign(task, data);
-    }
-  }
-  localStorage.setItem(key, JSON.stringify([...saved.filter(item => item.id !== task.id), task]));
-  return task;
-}
+const API_URL = location.port === "5500" && ["localhost", "127.0.0.1"].includes(location.hostname)
+  ? location.protocol + "//" + location.hostname + ":3000"
+  : location.origin;
 
 let viewer = null;
 
@@ -91,7 +27,6 @@ async function request(url, method = "GET", data) {
 }
 
 function requestTasks(id, method = "GET", data) {
-  if (!API_URL) return demoRequest(id, method, data);
   return request(id ? "/api/tasks/" + id : "/api/tasks", method, data);
 }
 
@@ -101,12 +36,6 @@ function setupLogin(form) {
   const note = document.getElementById("authMessage");
   const description = document.querySelector(".auth-description");
   const title = document.getElementById("login-title");
-  if (!API_URL) {
-    description.textContent = "Це локальна демоверсія. Облікові записи доступні у серверній версії.";
-    form.hidden = true;
-    toggle.hidden = true;
-    return;
-  }
   let register = false;
   button.disabled = false;
   toggle.onclick = () => {
@@ -147,37 +76,34 @@ async function initPage() {
   if (login) return setupLogin(login);
   const create = document.getElementById("createTaskForm");
   const link = document.querySelector(".board-heading a");
-  if (API_URL) {
-    try {
-      viewer = await request("/api/me");
-    } catch (error) {
-      const note = document.getElementById("boardMessage") || document.getElementById("taskMessage")
-        || document.getElementById("taskFormMessage");
-      note.hidden = false;
-      note.textContent = error.message;
-      return;
-    }
-    if (create && viewer.role !== "mentor") return location.replace("index.html");
-    const account = document.getElementById("account");
-    if (account) {
-      const role = viewer.role === "mentor" ? "Ментор" : "Стажер";
-      account.querySelector("span").textContent = role + " · " + viewer.email;
-      const logout = account.querySelector("button");
-      logout.onclick = async () => {
-        logout.disabled = true;
-        try {
-          await request("/api/logout", "POST", {});
-          location.replace("login.html");
-        } catch (error) {
-          document.getElementById("boardMessage").textContent = error.message;
-          logout.disabled = false;
-        }
-      };
-      account.hidden = false;
-      document.getElementById("loginLink").hidden = true;
-    }
+  try {
+    viewer = await request("/api/me");
+  } catch (error) {
+    const note = document.getElementById("boardMessage") || document.getElementById("taskMessage")
+      || document.getElementById("taskFormMessage");
+    note.hidden = false;
+    note.textContent = error.message;
+    return;
   }
-  if (link) link.hidden = Boolean(API_URL && viewer.role !== "mentor");
+  if (create && viewer.role !== "mentor") return location.replace("index.html");
+  const account = document.getElementById("account");
+  if (account) {
+    const role = viewer.role === "mentor" ? "Ментор" : "Стажер";
+    account.querySelector("span").textContent = role + " · " + viewer.email;
+    const logout = account.querySelector("button");
+    logout.onclick = async () => {
+      logout.disabled = true;
+      try {
+        await request("/api/logout", "POST", {});
+        location.replace("login.html");
+      } catch (error) {
+        document.getElementById("boardMessage").textContent = error.message;
+        logout.disabled = false;
+      }
+    };
+    account.hidden = false;
+  }
+  if (link) link.hidden = viewer.role !== "mentor";
   setupCreateTaskForm();
   showSavedTasks();
   showTaskDetails();
@@ -259,7 +185,7 @@ async function showSavedTasks() {
     document.getElementById("totalTasks").textContent = tasks.length;
     document.getElementById("reviewCount").textContent = tasks.filter(task => task.status === "in-review").length;
     document.getElementById("doneCount").textContent = tasks.filter(task => task.status === "done").length;
-    message.textContent = API_URL ? "" : "Деморежим. Зміни зберігаються в цьому браузері.";
+    message.textContent = "";
     if (!tasks.length) message.textContent = "Задач поки немає. Створи першу задачу.";
     const column = document.getElementById(location.hash.slice(1));
     if (column?.classList.contains("board-column")) column.scrollIntoView();
@@ -320,14 +246,13 @@ async function showTaskDetails() {
   content.querySelector(".task-status").textContent = statusLabels[task.status];
   content.querySelector(".task-tag").textContent = task.category;
   document.getElementById("taskDescription").textContent = task.description;
-  document.getElementById("validationCriteria").hidden = task.id !== 103;
   const feedback = content.querySelector(".mentor-feedback");
   feedback.hidden = !task.mentorComment;
   feedback.querySelector("p").textContent = task.mentorComment || "";
   document.getElementById("emptyFeedback").hidden = Boolean(task.mentorComment);
 
-  const intern = !API_URL || viewer.role === "intern";
-  const canSubmit = intern && (!task.assigneeId || task.assigneeId === viewer?.id);
+  const intern = viewer.role === "intern";
+  const canSubmit = intern && (!task.assigneeId || task.assigneeId === viewer.id);
   if (task.status === "in-progress" && intern && !canSubmit)
     message.textContent = "Задачу виконує інший стажер.";
   const start = document.getElementById("startTask");
@@ -360,7 +285,7 @@ async function showTaskDetails() {
 
   const review = document.getElementById("mentorReviewForm");
   const reviewButton = review.querySelector("button");
-  review.parentElement.hidden = (API_URL && viewer.role !== "mentor") || task.status !== "in-review";
+  review.parentElement.hidden = viewer.role !== "mentor" || task.status !== "in-review";
   reviewButton.disabled = false;
   review.onsubmit = (event) => {
     event.preventDefault();
@@ -375,7 +300,12 @@ async function showTaskDetails() {
   content.hidden = false;
 }
 
-initPage();
+if (location.protocol === "file:") {
+  const page = location.pathname.split("/").pop();
+  location.replace("https://devreview-vn4p.onrender.com/" + page + location.search + location.hash);
+} else {
+  initPage();
+}
 
 window.addEventListener("pageshow", event => {
   if (event.persisted) location.reload();

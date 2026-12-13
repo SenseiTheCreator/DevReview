@@ -1,28 +1,21 @@
-# Simple workflow for deploying static content to GitHub Pages
 name: Deploy static content to Pages
 
 on:
-  # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
 
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
   deploy:
     environment:
       name: github-pages
@@ -33,11 +26,27 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Prepare redirects
+        shell: node {0}
+        run: |
+          const fs = require("node:fs");
+          const origin = "https://devreview-vn4p.onrender.com";
+          fs.mkdirSync("public", { recursive: true });
+          for (const page of ["index.html", "login.html", "createTask.html", "taskDetails.html"]) {
+            const url = origin + "/" + page;
+            const html = `<!doctype html>
+          <html lang="uk">
+          <meta charset="utf-8">
+          <title>DevReview</title>
+          <script>location.replace("${url}" + location.search + location.hash)</script>
+          <a href="${url}">Відкрити DevReview</a>
+          </html>`;
+            fs.writeFileSync("public/" + page, html);
+          }
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          path: public
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

@@ -512,16 +512,8 @@ h1 {
   font-size: 16px;
 }
 
-.task-panel p,
-.task-criteria {
+.task-panel p {
   line-height: 1.5;
-}
-
-.task-criteria {
-  display: grid;
-  gap: 6px;
-  padding-left: 20px;
-  list-style: disc;
 }
 
 .task-pr-empty {

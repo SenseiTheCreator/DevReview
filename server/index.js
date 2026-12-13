@@ -273,7 +273,6 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: "Помилка сервера. Спробуй пізніше." });
 });
 
-// Призначення ментора доступне лише з термінала власника проєкту.
 async function makeMentor(email) {
   const result = await pool.query(
     "UPDATE devreview.accounts SET role = 'mentor' WHERE email = $1 RETURNING id",

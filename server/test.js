@@ -15,7 +15,6 @@ test("Реєстрація, права доступу, повний цикл з�
     await pool.end();
   });
 
-  // Зміни існують тільки в межах тестової транзакції.
   await db.query("BEGIN");
   await db.query("CREATE TEMP TABLE tasks (LIKE public.tasks INCLUDING ALL) ON COMMIT DROP");
   await db.query("CREATE TEMP TABLE accounts (LIKE devreview.accounts INCLUDING ALL) ON COMMIT DROP");
@@ -58,7 +57,7 @@ test("Реєстрація, права доступу, повний цикл з�
   const route = "tasks/" + task.id;
   assert.equal((await send("intern", "GET", "tasks", 200)).length, 1);
   const start = { status: "in-progress" };
-  const pr = { status: "in-review", prUrl: "https://github.com/demo/repo/pull/3" };
+  const pr = { status: "in-review", prUrl: "https://github.com/example/repo/pull/3" };
   const approve = { decision: "approved", comment: "Готово" };
   await send("mentor", "PATCH", route, 403, start);
   await send("intern", "PATCH", route, 409, pr);
