@@ -186,7 +186,11 @@ async function showSavedTasks() {
     document.getElementById("reviewCount").textContent = tasks.filter(task => task.status === "in-review").length;
     document.getElementById("doneCount").textContent = tasks.filter(task => task.status === "done").length;
     message.textContent = "";
-    if (!tasks.length) message.textContent = "Задач поки немає. Створи першу задачу.";
+    if (!tasks.length) {
+      message.textContent = viewer.role === "mentor"
+        ? "Задач поки немає. Створи першу задачу."
+        : "Задач поки немає. Коли ментор створить задачу, вона з’явиться тут.";
+    }
     const column = document.getElementById(location.hash.slice(1));
     if (column?.classList.contains("board-column")) column.scrollIntoView();
   } catch (error) {
